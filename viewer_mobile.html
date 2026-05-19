@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📸 题目学习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            height: 100vh;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 12px 16px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .main-layout {
+            display: flex;
+            height: 100vh;
+            padding-top: 60px;
+        }
+        
+        .sidebar {
+            width: 260px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 60px;
+            bottom: 0;
+            left: -260px;
+            z-index: 90;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar.open {
+            left: 0;
+        }
+        .sidebar-overlay {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 80;
+            display: none;
+        }
+        .sidebar-overlay.show {
+            display: block;
+        }
+        
+        .sidebar-header {
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .sidebar-header h2 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .difficulty-filters {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .difficulty-filters h3 {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 6px 12px;
+            border: 2px solid;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: white;
+        }
+        .filter-btn.all { border-color: #667eea; color: #667eea; }
+        .filter-btn.all.active { background: #667eea; color: white; }
+        .filter-btn.easy { border-color: #ffc107; color: #ffc107; }
+        .filter-btn.easy.active { background: #ffc107; color: #333; }
+        .filter-btn.medium { border-color: #28a745; color: #28a745; }
+        .filter-btn.medium.active { background: #28a745; color: white; }
+        .filter-btn.hard { border-color: #dc3545; color: #dc3545; }
+        .filter-btn.hard.active { background: #dc3545; color: white; }
+        
+        .question-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .question-item {
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .question-item:active { background: #e9ecef; }
+        .question-item.active { background: #e7f3ff; border-left-color: #667eea; }
+        .question-item.easy { border-left-color: #ffc107; }
+        .question-item.medium { border-left-color: #28a745; }
+        .question-item.hard { border-left-color: #dc3545; }
+        .question-item h4 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .question-item .difficulty-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .difficulty-tag.easy { background: #fff3cd; color: #856404; }
+        .difficulty-tag.medium { background: #d4edda; color: #155724; }
+        .difficulty-tag.hard { background: #f8d7da; color: #721c24; }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+        
+        .question-panel {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .question-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .question-number {
+            font-size: 17px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .difficulty-selector {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .diff-btn {
+            padding: 7px 14px;
+            border: 2px solid;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            background: white;
+        }
+        .diff-btn:active { transform: scale(0.95); }
+        .diff-btn.easy { border-color: #ffc107; color: #ffc107; }
+        .diff-btn.easy.active { background: #ffc107; color: #333; }
+        .diff-btn.medium { border-color: #28a745; color: #28a745; }
+        .diff-btn.medium.active { background: #28a745; color: white; }
+        .diff-btn.hard { border-color: #dc3545; color: #dc3545; }
+        .diff-btn.hard.active { background: #dc3545; color: white; }
+        
+        .question-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .notes-section {
+            margin-top: 14px;
+        }
+        .notes-section h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .notes-section textarea {
+            width: 100%;
+            min-height: 70px;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .notes-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .save-notes-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            width: 100%;
+        }
+        .save-notes-btn:active { transform: scale(0.98); }
+        
+        .bottom-actions {
+            padding: 12px 16px 16px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .action-btn.delete {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+        .action-btn.delete:active { transform: scale(0.98); }
+        
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+        .nav-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .nav-btn:active:not(:disabled) { transform: scale(0.98); }
+        .nav-btn.prev { background: #e9ecef; color: #333; }
+        .nav-btn.next { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .file-input { display: none; }
+        
+        @media (min-width: 768px) {
+            .sidebar { left: 0; }
+            .main-content { margin-left: 260px; }
+            .btn-icon { display: none; }
+            .sidebar-overlay { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="btn btn-icon btn-primary" id="menuBtn" onclick="toggleSidebar()">☰</button>
+        <h1>📸 题目学习</h1>
+        <div class="header-buttons">
+            <button class="btn btn-danger" onclick="cleanupQuestions()">🧹</button>
+            <button class="btn btn-primary" onclick="triggerImport()">📂</button>
+        </div>
+        <input type="file" id="importFile" class="file-input" accept=".json" onchange="handleImport(event)">
+    </div>
+    
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    
+    <div class="main-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>📚 题目列表</h2>
+                <p id="questionCount">共 0 道题目</p>
+            </div>
+            <div class="difficulty-filters">
+                <h3>难度筛选</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn all active" onclick="filterQuestions('all')">全部</button>
+                    <button class="filter-btn easy" onclick="filterQuestions('easy')">简单</button>
+                    <button class="filter-btn medium" onclick="filterQuestions('medium')">适中</button>
+                    <button class="filter-btn hard" onclick="filterQuestions('hard')">困难</button>
+                </div>
+            </div>
+            <div class="question-list" id="questionList"></div>
+        </aside>
+        
+        <main class="main-content">
+            <div class="question-panel" id="questionPanel">
+                <div class="empty-state">
+                    <h3>暂无题目</h3>
+                    <p>请先导入题目</p>
+                </div>
+            </div>
+            <div class="bottom-actions" id="bottomActions" style="display: none;">
+                <div class="action-buttons">
+                    <button class="action-btn delete" onclick="deleteQuestion()">🗡️ 斩题</button>
+                </div>
+                <div class="navigation">
+                    <button class="nav-btn prev" id="prevBtn" onclick="prevQuestion()">上一题</button>
+                    <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()">下一题</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        let questions = JSON.parse(localStorage.getItem('screenshotQuestions') || '[]');
+        let currentIndex = 0;
+        let currentFilter = 'all';
+        let filteredQuestions = [...questions];
+        let sidebarOpen = false;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+        });
+        
+        function init() {
+            updateQuestionCount();
+            renderQuestionList();
+            if (filteredQuestions.length > 0) {
+                displayQuestion(Math.min(currentIndex, filteredQuestions.length - 1));
+            }
+        }
+        
+        function toggleSidebar() {
+            sidebarOpen = !sidebarOpen;
+            document.getElementById('sidebar').classList.toggle('open', sidebarOpen);
+            document.getElementById('sidebarOverlay').classList.toggle('show', sidebarOpen);
+        }
+        
+        function updateQuestionCount() {
+            document.getElementById('questionCount').textContent = `共 ${questions.length} 道题目`;
+        }
+        
+        function getDifficultyText(diff) {
+            const texts = { easy: '简单', medium: '适中', hard: '困难' };
+            return texts[diff] || '适中';
+        }
+        
+        function filterQuestions(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.filter-btn.${filter}`).classList.add('active');
+            
+            filteredQuestions = filter === 'all' ? [...questions] : questions.filter(q => q.difficulty === filter);
+            renderQuestionList();
+            if (filteredQuestions.length > 0) {
+                displayQuestion(0);
+            } else {
+                document.getElementById('questionPanel').innerHTML = `
+                    <div class="empty-state">
+                        <h3>暂无题目</h3>
+                        <p>该难度下没有题目</p>
+                    </div>
+                `;
+                document.getElementById('bottomActions').style.display = 'none';
+            }
+            
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        }
+        
+        function renderQuestionList() {
+            const container = document.getElementById('questionList');
+            
+            if (filteredQuestions.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 30px; color: #999; font-size: 14px;">暂无题目</div>';
+                return;
+            }
+            
+            container.innerHTML = filteredQuestions.map((q, index) => {
+                const originalIndex = questions.findIndex(x => x.id === q.id);
+                return `
+                    <div class="question-item ${q.difficulty} ${index === currentIndex ? 'active' : ''}" 
+                         onclick="selectQuestion(${index})">
+                        <h4>第 ${q.number} 题</h4>
+                        <span class="difficulty-tag ${q.difficulty}">${getDifficultyText(q.difficulty)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function selectQuestion(index) {
+            currentIndex = index;
+            displayQuestion(index);
+            renderQuestionList();
+            
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        }
+        
+        function displayQuestion(index) {
+            const q = filteredQuestions[index];
+            if (!q) return;
+            
+            document.getElementById('bottomActions').style.display = 'block';
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === filteredQuestions.length - 1;
+            
+            document.getElementById('questionPanel').innerHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-number">第 ${q.number} 题</span>
+                        <div class="difficulty-selector">
+                            <button class="diff-btn easy ${q.difficulty === 'easy' ? 'active' : ''}" 
+                                    onclick="setDifficulty('easy')">简单</button>
+                            <button class="diff-btn medium ${q.difficulty === 'medium' ? 'active' : ''}" 
+                                    onclick="setDifficulty('medium')">适中</button>
+                            <button class="diff-btn hard ${q.difficulty === 'hard' ? 'active' : ''}" 
+                                    onclick="setDifficulty('hard')">困难</button>
+                        </div>
+                    </div>
+                    <img src="${q.imagePath}" class="question-image" alt="题目图片" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22300%22><rect fill=%22%23fff3cd%22 width=%22600%22 height=%22300%22/><text x=%22300%22 y=%22140%22 text-anchor=%22middle%22 fill=%22%23856404%22 font-size=%2218%22>📸 第 ${q.number} 题图片</text><text x=%22300%22 y=%22180%22 text-anchor=%22middle%22 fill=%22%23856404%22 font-size=%2214%22>（图片可能需要重新收集）</text></svg>'">
+                    <div class="notes-section">
+                        <h4>📝 笔记</h4>
+                        <textarea id="notesText" placeholder="添加笔记...">${q.notes || ''}</textarea>
+                        <button class="save-notes-btn" onclick="saveNotes()">保存笔记</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function setDifficulty(diff) {
+            const q = filteredQuestions[currentIndex];
+            if (!q) return;
+            
+            const originalIndex = questions.findIndex(x => x.id === q.id);
+            if (originalIndex !== -1) {
+                questions[originalIndex].difficulty = diff;
+                localStorage.setItem('screenshotQuestions', JSON.stringify(questions));
+            }
+            
+            q.difficulty = diff;
+            displayQuestion(currentIndex);
+            renderQuestionList();
+        }
+        
+        function saveNotes() {
+            const q = filteredQuestions[currentIndex];
+            if (!q) return;
+            
+            const notes = document.getElementById('notesText').value;
+            const originalIndex = questions.findIndex(x => x.id === q.id);
+            if (originalIndex !== -1) {
+                questions[originalIndex].notes = notes;
+                localStorage.setItem('screenshotQuestions', JSON.stringify(questions));
+                alert('笔记已保存！');
+            }
+        }
+        
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displayQuestion(currentIndex);
+                renderQuestionList();
+            }
+        }
+        
+        function nextQuestion() {
+            if (currentIndex < filteredQuestions.length - 1) {
+                currentIndex++;
+                displayQuestion(currentIndex);
+                renderQuestionList();
+            }
+        }
+        
+        function deleteQuestion() {
+            const q = filteredQuestions[currentIndex];
+            if (!q) return;
+            
+            const confirmed = confirm(`确定要「斩」掉第 ${q.number} 题吗？\n\n这道题将被永久删除！`);
+            if (!confirmed) return;
+            
+            const originalIndex = questions.findIndex(x => x.id === q.id);
+            if (originalIndex !== -1) {
+                questions.splice(originalIndex, 1);
+            }
+            
+            questions.forEach((q, idx) => {
+                q.number = idx + 1;
+            });
+            
+            localStorage.setItem('screenshotQuestions', JSON.stringify(questions));
+            filteredQuestions = currentFilter === 'all' ? [...questions] : questions.filter(q => q.difficulty === currentFilter);
+            currentIndex = Math.min(currentIndex, filteredQuestions.length - 1);
+            if (currentIndex < 0) currentIndex = 0;
+            
+            updateQuestionCount();
+            renderQuestionList();
+            
+            if (filteredQuestions.length > 0) {
+                displayQuestion(currentIndex);
+                alert(`已斩掉第 ${q.number} 题！`);
+            } else {
+                document.getElementById('questionPanel').innerHTML = `
+                    <div class="empty-state">
+                        <h3>暂无题目</h3>
+                        <p>所有题目都被斩了！</p>
+                    </div>
+                `;
+                document.getElementById('bottomActions').style.display = 'none';
+                alert('所有题目都斩完了！');
+            }
+        }
+        
+        function triggerImport() {
+            document.getElementById('importFile').click();
+        }
+        
+        function handleImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!Array.isArray(importedData)) {
+                        alert('导入的文件格式不正确！');
+                        return;
+                    }
+                    
+                    let importedCount = 0;
+                    importedData.forEach(item => {
+                        if (item.imagePath) {
+                            const newQuestion = {
+                                id: Date.now() + Math.random(),
+                                number: item.number || questions.length + 1,
+                                imagePath: item.imagePath,
+                                difficulty: item.difficulty || 'medium',
+                                notes: item.notes || '',
+                                createdAt: item.createdAt || new Date().toISOString()
+                            };
+                            questions.push(newQuestion);
+                            importedCount++;
+                        }
+                    });
+                    
+                    questions.sort((a, b) => a.number - b.number);
+                    localStorage.setItem('screenshotQuestions', JSON.stringify(questions));
+                    filteredQuestions = currentFilter === 'all' ? [...questions] : questions.filter(q => q.difficulty === currentFilter);
+                    
+                    updateQuestionCount();
+                    renderQuestionList();
+                    if (filteredQuestions.length > 0) {
+                        displayQuestion(0);
+                    }
+                    
+                    alert(`成功导入 ${importedCount} 道题目！`);
+                } catch (err) {
+                    alert('导入失败：' + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+        
+        async function cleanupQuestions() {
+            if (questions.length === 0) {
+                alert('没有题目可以清理！');
+                return;
+            }
+            
+            const confirmCleanup = confirm(`准备检查 ${questions.length} 道题目...\n\n将检查哪些题目的图片不存在，然后询问你是否删除。\n\n确定要开始吗？`);
+            if (!confirmCleanup) return;
+            
+            let missingCount = 0;
+            let questionsToDelete = [];
+            
+            for (let i = 0; i < questions.length; i++) {
+                const q = questions[i];
+                const exists = await checkImageExists(q.imagePath);
+                if (!exists) {
+                    missingCount++;
+                    questionsToDelete.push(q);
+                }
+            }
+            
+            if (missingCount === 0) {
+                alert('太好了！所有题目的图片都存在！\n无需清理。');
+                return;
+            }
+            
+            const finalConfirm = confirm(`发现 ${missingCount} 道题目的图片不存在！\n\n确定要删除这 ${missingCount} 道题目吗？`);
+            if (!finalConfirm) return;
+            
+            for (const q of questionsToDelete) {
+                const idx = questions.findIndex(x => x.id === q.id);
+                if (idx !== -1) {
+                    questions.splice(idx, 1);
+                }
+            }
+            
+            questions.forEach((q, idx) => {
+                q.number = idx + 1;
+            });
+            
+            localStorage.setItem('screenshotQuestions', JSON.stringify(questions));
+            filteredQuestions = currentFilter === 'all' ? [...questions] : questions.filter(q => q.difficulty === currentFilter);
+            currentIndex = Math.min(currentIndex, filteredQuestions.length - 1);
+            if (currentIndex < 0) currentIndex = 0;
+            
+            updateQuestionCount();
+            renderQuestionList();
+            
+            if (filteredQuestions.length > 0) {
+                displayQuestion(currentIndex);
+            } else {
+                document.getElementById('questionPanel').innerHTML = `
+                    <div class="empty-state">
+                        <h3>暂无题目</h3>
+                        <p>所有题目都被清理了！</p>
+                    </div>
+                `;
+                document.getElementById('bottomActions').style.display = 'none';
+            }
+            
+            alert(`✓ 清理完成！\n\n删除了 ${missingCount} 道缺少图片的题目\n剩余 ${questions.length} 道题目`);
+        }
+        
+        function checkImageExists(url) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(true);
+                img.onerror = () => resolve(false);
+                img.src = url;
+                
+                setTimeout(() => resolve(false), 2000);
+            });
+        }
+    </script>
+</body>
+</html>
